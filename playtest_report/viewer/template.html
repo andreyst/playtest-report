@@ -64,6 +64,15 @@ header.top .meta { color: var(--muted); font-size: 13px; }
 .timeline .mark:hover, .timeline .mark.active { opacity: 1; outline: 2px solid var(--ink); outline-offset: 0; z-index: 2; }
 .timeline .mark.dim { opacity: .12; }
 .timeline .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); pointer-events: none; z-index: 3; }
+.tip {
+  position: fixed; z-index: 40; pointer-events: none; display: none; max-width: 320px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--c);
+  border-radius: 6px; padding: 7px 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .28); font-size: 13px; line-height: 1.35;
+}
+.tip.show { display: block; }
+.tip .row1 { margin-bottom: 2px; }
+.tip .ttl { font-weight: 650; }
+.tip .lvl { color: var(--muted); }
 .ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 
 .controls { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -193,7 +202,7 @@ mark { background: #ffe58a; color: #111; border-radius: 2px; }
           <input type="file" id="file" accept="video/*" hidden>
         </div>
       </div>
-      <div class="timeline" id="timeline" title="Click to seek"><div class="head" id="head"></div></div>
+      <div class="timeline" id="timeline"><div class="head" id="head"></div></div>
       <div class="ticks" id="ticks"></div>
       <div class="controls">
         <button id="back5" title="Back 5 seconds (Left arrow)">&minus;5 s</button>
@@ -230,6 +239,7 @@ mark { background: #ffe58a; color: #111; border-radius: 2px; }
     </section>
   </div>
 </div>
+<div class="tip" id="tip" role="tooltip"></div>
 <div class="lightbox" id="lightbox"><img alt=""></div>
 
 <script>
@@ -297,6 +307,20 @@ const DATA = /*__DATA__*/null;
   $('subs').onclick = () => setSubs(subs.mode !== 'showing');
 
   // ---- timeline
+  const tip = $('tip');
+  function showTip(m, el) {
+    tip.style.setProperty('--c', cvar(m.category));
+    tip.innerHTML = '<div class="row1"><span class="time">' + fmt(m.start) + '</span><span class="tag" style="color:' + cvar(m.category) + '">' + m.category + '</span>' + imp(m.importance) +
+      '<span class="lvl">' + ['', 'minor', 'worth knowing', 'must-see'][m.importance] + '</span></div>' +
+      '<div class="ttl">' + esc(m.title) + '</div>';
+    tip.classList.add('show');
+    const r = el.getBoundingClientRect(), box = tl.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    const above = box.top - h - 8;
+    tip.style.left = x + 'px';
+    tip.style.top = (above >= 8 ? above : box.bottom + 8) + 'px';
+  }
+  function hideTip() { tip.classList.remove('show'); }
   const tl = $('timeline');
   moments.forEach((m) => {
     const el = document.createElement('div');
@@ -306,7 +330,9 @@ const DATA = /*__DATA__*/null;
     el.style.left = (m.start / dur * 100) + '%';
     el.style.width = Math.max(0.35, (m.end - m.start) / dur * 100) + '%';
     el.style.height = [0, 42, 70, 100][m.importance] + '%';
-    el.title = fmt(m.start) + '  ' + m.category + ': ' + m.title;
+    el.setAttribute('aria-label', fmt(m.start) + ' ' + m.category + ': ' + m.title);
+    el.onmouseenter = () => showTip(m, el);
+    el.onmouseleave = hideTip;
     el.onclick = (e) => { e.stopPropagation(); seek(m.start); };
     tl.appendChild(el);
   });
