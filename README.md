@@ -1,4 +1,4 @@
-# playthrough-analyzer
+# playtest-report
 
 Turns a recording of someone playing a game while thinking aloud into a report folder you can send to the developer:
 
@@ -19,7 +19,7 @@ Turns a recording of someone playing a game while thinking aloud into a report f
 | `viewer` | Python | JSON |
 
 No video or audio ever goes to an LLM. Claude gets the prompt in
-[`playthrough_analyzer/prompts/analyze.md`](playthrough_analyzer/prompts/analyze.md) and timestamped lines of text, and returns a summary plus a list of moments. Edit that file to change what counts as interesting.
+[`playtest_report/prompts/analyze.md`](playtest_report/prompts/analyze.md) and timestamped lines of text, and returns a summary plus a list of moments. Edit that file to change what counts as interesting.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Apple Silicon Mac, `ffmpeg`, `uv`, and a logged-in `claude` CLI. The Whisper mod
 ## Usage
 
 ```bash
-uv run playthrough-analyzer path/to/recording.mp4 --game "Global Tycoon"
+uv run playtest-report path/to/recording.mp4 --game "Global Tycoon"
 ```
 
 The report lands in a folder named `<recording name> report` next to the recording (`--out` to change). Zip that folder to send it.
@@ -37,16 +37,16 @@ Each step caches its output, so re-runs are cheap. Useful options:
 
 ```bash
 # change the prompt, then redo only the Claude step and what depends on it
-uv run playthrough-analyzer rec.mp4 --force analyze
+uv run playtest-report rec.mp4 --force analyze
 
 # give Claude some background on the game
-uv run playthrough-analyzer rec.mp4 --context "City-builder prototype, first-time player, build 0.3"
+uv run playtest-report rec.mp4 --context "City-builder prototype, first-time player, build 0.3"
 
 # spoken language (default: auto-detect), language of the write-up
-uv run playthrough-analyzer rec.mp4 --language ru --report-language English
+uv run playtest-report rec.mp4 --language ru --report-language English
 
 # keep the original video instead of compressing: copy | symlink | none
-uv run playthrough-analyzer rec.mp4 --video-mode copy
+uv run playtest-report rec.mp4 --video-mode copy
 ```
 
 `--steps` runs a subset (`audio,transcribe,analyze,screenshots,video,viewer`), `--claude-model` picks the model.

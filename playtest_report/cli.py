@@ -1,4 +1,4 @@
-"""playthrough-analyzer: video in, dev-facing report folder out.
+"""playtest-report: video in, dev-facing report folder out.
 
 Steps (each caches its output in the report folder and is skipped if present):
 
@@ -30,9 +30,9 @@ def log(msg: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="playthrough-analyzer", description=__doc__,
+    p = argparse.ArgumentParser(prog="playtest-report", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("video", type=Path, help="recording of the playthrough")
+    p.add_argument("video", type=Path, help="recording of the playtest")
     p.add_argument("-o", "--out", type=Path, help="report folder (default: '<video name> report' next to the video)")
     p.add_argument("--game", default="", help="name of the game, shown in the report")
     p.add_argument("--context", default="",

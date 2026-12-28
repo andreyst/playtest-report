@@ -125,7 +125,7 @@ def _normalize(data: dict, duration: float) -> dict:
     for i, m in enumerate(moments, 1):
         m["id"] = i
     return {
-        "title": data.get("title", "Playthrough report"),
+        "title": data.get("title", "Playtest report"),
         "tldr": data.get("tldr", ""),
         "summary_md": data.get("summary_md", ""),
         "moments": moments,

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Playthrough report</title>
+<title>Playtest report</title>
 <style>
 :root {
   --bg: #f6f5f2; --panel: #ffffff; --ink: #1c1b19; --muted: #6b6861; --line: #e4e1da;
@@ -232,7 +232,7 @@ const DATA = /*__DATA__*/null;
 </script>
 <script>
 (function () {
-  if (!DATA) { document.body.textContent = 'No report data. Build this page with playthrough-analyzer.'; return; }
+  if (!DATA) { document.body.textContent = 'No report data. Build this page with playtest-report.'; return; }
   const $ = (id) => document.getElementById(id);
   const video = $('video');
   const moments = DATA.moments, segs = DATA.segments, dur = DATA.duration;
